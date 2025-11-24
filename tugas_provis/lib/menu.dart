@@ -1,5 +1,15 @@
-// Tambahan di bagian atas tetap sama
+// lib/menu.dart
+
+// TAMBAHKAN IMPORT untuk halaman search yang akan kita buat
+import 'package:tugas_provis/search.dart'; 
 import 'package:flutter/material.dart';
+import 'package:tugas_provis/cart.dart';
+import 'package:tugas_provis/checkout.dart';
+import 'package:tugas_provis/produk.dart';
+import 'package:tugas_provis/profile.dart';
+import 'package:tugas_provis/rentals.dart';
+import 'package:tugas_provis/supabase_client.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({Key? key}) : super(key: key);
@@ -11,479 +21,274 @@ class MenuScreen extends StatefulWidget {
 class _MenuScreenState extends State<MenuScreen> {
   bool showSidebar = false;
 
+  // ===== FUNGSI BARU UNTUK MEMBUKA WHATSAPP =====
+  Future<void> _launchWhatsAppChat() async {
+    // Ganti nomor telepon ini dengan nomor WhatsApp admin/toko Anda
+    // Gunakan format internasional tanpa spasi, tanda kurung, atau '+'
+    const String phoneNumber = '6285775712437'; // Contoh: 62 untuk Indonesia
+    
+    // Pesan default yang akan muncul di WhatsApp
+    const String message = 'Halo, saya tertarik untuk menyewa peralatan kemah dari CAMPRENT.';
+    
+    // Buat URL WhatsApp
+    final Uri whatsappUrl = Uri.parse('https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}');
+
+    // Coba buka URL
+    if (await canLaunchUrl(whatsappUrl)) {
+      await launchUrl(whatsappUrl, mode: LaunchMode.externalApplication);
+    } else {
+      // Tampilkan error jika gagal membuka WhatsApp
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tidak dapat membuka WhatsApp. Pastikan aplikasi sudah terinstal.')),
+        );
+      }
+    }
+  }
+  Future<void> _launchWhatsAppKonsul() async {
+    // Ganti nomor telepon ini dengan nomor WhatsApp admin/toko Anda
+    // Gunakan format internasional tanpa spasi, tanda kurung, atau '+'
+    const String phoneNumber = '6285775712437'; // Contoh: 62 untuk Indonesia
+    
+    // Pesan default yang akan muncul di WhatsApp
+    const String message = 'Halo, saya ingin berkonsultasi tentang penyewaan peralatan kemah.';
+
+    // Buat URL WhatsApp
+    final Uri whatsappUrl = Uri.parse('https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}');
+
+    // Coba buka URL
+    if (await canLaunchUrl(whatsappUrl)) {
+      await launchUrl(whatsappUrl, mode: LaunchMode.externalApplication);
+    } else {
+      // Tampilkan error jika gagal membuka WhatsApp
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Tidak dapat membuka WhatsApp. Pastikan aplikasi sudah terinstal.')),
+        );
+      }
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFDF2D0),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Stack(
-            children: [
-              // === Konten utama ===
-              Column(
-                children: [
-                  // Header
-                  Container(
-                    padding: EdgeInsets.fromLTRB(10, 8, 0, 8),
-                    color: const Color(0xFF0D3B66),
-                    child: Row(
-                      children: [
-                        Image.asset(
-                          'assets/images/logofull.png',
-                          width: 280,
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                // Header...
+                Container(
+                  padding: const EdgeInsets.fromLTRB(10, 8, 0, 8),
+                  color: const Color(0xFF0D3B66),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        'assets/images/logofull.png',
+                        width: 280,
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        child: const Image(
+                          image: AssetImage('assets/images/III.png'),
+                          height: 35,
                         ),
-                        const Spacer(),
-                        TextButton(
-                          child: Image(
-                            image: AssetImage('assets/images/III.png'),
-                            height: 35,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              showSidebar = true;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
+                        onPressed: () {
+                          setState(() {
+                            showSidebar = true;
+                          });
+                        },
+                      ),
+                    ],
                   ),
+                ),
 
-                  // Search bar
-                  Container(
+                // ===== PERUBAHAN DI SINI =====
+                // Bungkus Container search bar dengan GestureDetector
+                GestureDetector(
+                  onTap: () {
+                    // Navigasi ke halaman SearchPage
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const SearchPage()),
+                    );
+                  },
+                  child: Container(
                     margin: const EdgeInsets.all(10),
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 15), // Padding disesuaikan
                     decoration: BoxDecoration(
-                      color:Color.fromARGB(100, 13, 59, 102),
+                      color: const Color.fromARGB(100, 13, 59, 102),
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: Row(
-                      children: const [
-                        Expanded(
-                          child: Text(
-                            '',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                        Image(
-                          image: AssetImage('assets/images/searchicon.png'),
-                          height: 50,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12.0),
-                    child: Text(
-                      'Well hello, there',
-                      style: TextStyle(fontSize: 20),
-                    ),
-                  ),
-
-                  // Produk 1
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: Column(
                       children: [
-                        Container(
-                          padding: EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(15.0),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  image: DecorationImage(
-                                    image: AssetImage('assets/images/tenda.jpg'),
-                                    fit: BoxFit.cover,
-                                  ),
-                                  border: Border.all(color: Colors.black, style: BorderStyle.solid),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 255, 149, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Hot Deal", style: TextStyle(color: Colors.black)),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Container(padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 84, 255, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Recommended", style: TextStyle(color: Colors.black)),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      const Text(
-                                        'Tenda Camping Consina',
-                                        style: TextStyle(
-                                          fontSize: 18
-                                        ),
-                                      ),
-                                      const SizedBox(height: 30),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            "IDR 120.000/day",
-                                            style: TextStyle(fontSize: 18),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
+                        const Icon(Icons.search, color: Colors.white70),
+                        const SizedBox(width: 10),
+                        const Text(
+                          'Cari peralatan kemah...', // Tambahkan placeholder text
+                          style: TextStyle(color: Colors.white70, fontSize: 16),
                         ),
                       ],
                     ),
                   ),
-                  
-                  // Produk 2
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(15.0),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  image: DecorationImage(
-                                    image: AssetImage('assets/images/sepatu.jpg'),
-                                    fit: BoxFit.cover,
-                                  ),
-                                  border: Border.all(color: Colors.black, style: BorderStyle.solid),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 255, 149, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Hot Deal", style: TextStyle(color: Colors.black)),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Container(padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 84, 255, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Recommended", style: TextStyle(color: Colors.black)),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      const Text(
-                                        'Sepatu Outdoor OWEN',
-                                        style: TextStyle(
-                                          fontSize: 18
-                                        ),
-                                      ),
-                                      const SizedBox(height: 30),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            "IDR 45.000/day",
-                                            style: TextStyle(fontSize: 18),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        ),
-                      ],
-                    ),
-                  ),
+                ),
+                // ===== AKHIR PERUBAHAN =====
 
-                  // Produk 3
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(15.0),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  image: DecorationImage(
-                                    image: AssetImage('assets/images/tas.jpg'),
-                                    fit: BoxFit.cover,
-                                  ),
-                                  border: Border.all(color: Colors.black, style: BorderStyle.solid),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 255, 149, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Hot Deal", style: TextStyle(color: Colors.black)),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      const Text(
-                                        'Carrier 55+5 L Bahan Cordura',
-                                        style: TextStyle(
-                                          fontSize: 18
-                                        ),
-                                      ),
-                                      const SizedBox(height: 30),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            "IDR 55.000/day",
-                                            style: TextStyle(fontSize: 18),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        ),
-                      ],
-                    ),
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 12.0),
+                  child: Text(
+                    'Well hello, there',
+                    style: TextStyle(fontSize: 20),
                   ),
-
-                  // Produk 4
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(15.0),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  image: DecorationImage(
-                                    image: AssetImage('assets/images/sleeping_bag.jpg'),
-                                    fit: BoxFit.cover,
-                                  ),
-                                  border: Border.all(color: Colors.black, style: BorderStyle.solid),
+                ),
+                
+                // Daftar produk dinamis Anda...
+                // (Kode FutureBuilder Anda di sini, tidak perlu diubah)
+                Expanded(
+                  child: FutureBuilder<List<Map<String, dynamic>>>(
+                    future: supabase.from('products').select(),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return const Center(
+                            child: Text('Tidak ada produk tersedia.'));
+                      }
+                      final products = snapshot.data!;
+                      return ListView.builder(
+                        itemCount: products.length,
+                        itemBuilder: (context, index) {
+                          final product = products[index];
+                          return GestureDetector(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      ProductPage(productId: product['id']),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 255, 149, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
+                              );
+                            },
+                            child: Card(
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: 16.0, vertical: 8.0),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(15.0)),
+                              elevation: 4,
+                              child: Padding(
+                                padding: const EdgeInsets.all(12.0),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          width: 100,
+                                          height: 100,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            image: DecorationImage(
+                                              image: NetworkImage(product[
+                                                      'image_url'] ??
+                                                  'https://placehold.co/100x100/png?text=No+Image'),
+                                              fit: BoxFit.cover,
                                             ),
-                                            child: Text("Hot Deal", style: TextStyle(color: Colors.black)),
                                           ),
-                                          const SizedBox(width: 10),
-                                          Container(padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 84, 255, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Recommended", style: TextStyle(color: Colors.black)),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      const Text(
-                                        'Sleepingbag Polar Tebal+Bantal',
-                                        style: TextStyle(
-                                          fontSize: 18
                                         ),
-                                      ),
-                                      const SizedBox(height: 30),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            "IDR 25.000/day",
-                                            style: TextStyle(fontSize: 18),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                product['name'].toString(),
+                                                style: const TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight:
+                                                        FontWeight.bold),
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                "IDR ${product['price_per_day']}/day",
+                                                style: const TextStyle(
+                                                    fontSize: 16,
+                                                    color:
+                                                        Colors.deepOrange),
+                                              ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Produk 5
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(15.0),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                width: 100,
-                                height: 100,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  image: DecorationImage(
-                                    image: AssetImage('assets/images/sleeping_bag4.jpg'),
-                                    fit: BoxFit.cover,
-                                  ),
-                                  border: Border.all(color: Colors.black, style: BorderStyle.solid),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  padding: EdgeInsets.only(right: 4.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Container(
-                                            padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 255, 149, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Hot Deal", style: TextStyle(color: Colors.black)),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          Container(padding: EdgeInsets.all(6.0),
-                                            decoration: BoxDecoration(
-                                              color: Color.fromARGB(255, 84, 255, 0),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Text("Recommended", style: TextStyle(color: Colors.black)),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 3),
-                                      const Text(
-                                        'L.L.Bean Adventure 30° Sleeping Bag',
-                                        style: TextStyle(
-                                          fontSize: 18
                                         ),
-                                      ),
-                                      const SizedBox(height: 30),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            "IDR 30.000/day",
-                                            style: TextStyle(fontSize: 18),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(
+                                              Icons.add_shopping_cart,
+                                              color: Colors.blue),
+                                          tooltip: 'Tambah ke Keranjang',
+                                          onPressed: () async {
+                                            try {
+                                              await supabase
+                                                  .from('cart_items')
+                                                  .insert({
+                                                'user_id': supabase
+                                                    .auth.currentUser!.id,
+                                                'product_id': product['id'],
+                                              });
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(SnackBar(
+                                                content: Text(
+                                                    '${product['name']} ditambahkan ke keranjang.'),
+                                                backgroundColor:
+                                                    Colors.green,
+                                              ));
+                                            } catch (e) {
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(const SnackBar(
+                                                content: Text(
+                                                    'Gagal menambahkan ke keranjang. Mungkin sudah ada?'),
+                                                backgroundColor: Colors.red,
+                                              ));
+                                            }
+                                          },
+                                        ),
+                                        const SizedBox(width: 8),
+                                        ElevatedButton(
+                                          onPressed: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    CheckoutPage(
+                                                        product: product),
+                                              ),
+                                            );
+                                          },
+                                          child: const Text("Sewa"),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          )
-                        ),
-                      ],
-                    ),
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
-
-                  // Chat box
-                  Container(
+                ),
+                  // Chat box...
+                GestureDetector(
+                  onTap: _launchWhatsAppKonsul, // Panggil fungsi yang sama dengan tombol di sidebar
+                  child: Container(
                     width: double.infinity,
                     margin: const EdgeInsets.all(16),
                     padding: const EdgeInsets.all(16),
@@ -497,75 +302,100 @@ class _MenuScreenState extends State<MenuScreen> {
                         SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'Baru pertama kali berkemah?\nbisa konsultasi dengan kami dulu lhoo',
+                            'Baru pertama kali berkemah?\nBisa konsultasi dengan kami dulu lho!',
                             style: TextStyle(color: Colors.white),
                           ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-
-              // === Sidebar Kanan dengan tombol X ===
-              if (showSidebar)
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Container(
-                    width: 80,
-                    height: MediaQuery.of(context).size.height * 0.55, // setengah atas
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF5D7581),
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(40),
+                ),
+              ],
+            ),
+            
+            // Sidebar...
+            // === Sidebar Kanan dengan tombol X ===
+            if (showSidebar)
+              Align(
+                alignment: Alignment.topRight,
+                child: Container(
+                  width: 80,
+                  height: MediaQuery.of(context).size.height * 0.55,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF5D7581),
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(40),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 10,
+                        offset: Offset(-2, 2),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 10,
-                          offset: Offset(-2, 2),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Align(
+                        alignment: Alignment.topRight,
+                        child: IconButton(
+                          icon:
+                              const Icon(Icons.close, color: Colors.white),
+                          onPressed: () {
+                            setState(() {
+                              showSidebar = false;
+                            });
+                          },
                         ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: IconButton(
-                            icon: const Icon(Icons.close, color: Colors.white),
-                            onPressed: () {
-                              setState(() {
-                                showSidebar = false;
-                              });
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        IconButton(
-                          icon: const Icon(Icons.person, color: Colors.white),
-                          onPressed: () {},
-                        ),
-                        const SizedBox(height: 20),
-                        IconButton(
-                          icon: const Icon(Icons.shopping_cart, color: Colors.white),
-                          onPressed: () {},
-                        ),
-                        const SizedBox(height: 20),
-                        IconButton(
-                          icon: const Icon(Icons.shopping_bag, color: Colors.white),
-                          onPressed: () {},
-                        ),
-                        const SizedBox(height: 20),
-                        IconButton(
-                          icon: const Icon(Icons.chat, color: Colors.white),
-                          onPressed: () {},
-                        ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 10),
+                      IconButton(
+                        icon: const Icon(Icons.person, color: Colors.white),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const ProfilePage()),
+                          );
+                        },
+                        tooltip: 'Profil',
+                      ),
+                      const SizedBox(height: 20),
+                      IconButton(
+                        icon: const Icon(Icons.shopping_cart,
+                            color: Colors.white),
+                        onPressed: () {
+                            Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const KeranjangPage()),
+                          );
+                        },
+                        tooltip: 'Keranjang',
+                      ),
+                      const SizedBox(height: 20),
+                      IconButton(
+                        icon: const Icon(Icons.shopping_bag,
+                            color: Colors.white),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const RentalPage()),
+                          );
+                        },
+                        tooltip: 'Barang Sewaan Saya',
+                      ),
+                      const SizedBox(height: 20),
+                      // ===== PERUBAHAN DI SINI =====
+                      IconButton(
+                        icon: const Icon(Icons.chat, color: Colors.white),
+                        onPressed: _launchWhatsAppChat, // Panggil fungsi WhatsApp
+                        tooltip: 'Hubungi Admin via WhatsApp',
+                      ),
+                      // ===== AKHIR PERUBAHAN =====
+                    ],
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );

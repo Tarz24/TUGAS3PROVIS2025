@@ -5,9 +5,26 @@ import 'package:tugas_provis/menu.dart';
 
 import 'dart:async';
 
-void main() {
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+// ... import lainnya
+
+Future<void> main() async {
+  // Kode yang WAJIB ada sebelum runApp()
+  WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
+
+  await Supabase.initialize(
+    url: dotenv.env['SUPABASE_URL']!,
+    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
+  );
+  // Akhir dari kode wajib
+
   runApp(const MyApp());
 }
+
+// Buat instance client agar mudah diakses di file lain
+final supabase = Supabase.instance.client;
 
 class MyApp extends StatelessWidget {
   const MyApp({Key? key}) : super(key: key);
@@ -43,22 +60,34 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // Set timer untuk pindah ke halaman login setelah 5 detik
-    Timer(const Duration(seconds: 5), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
-      );
-    });
+    // LOGIKA BARU: Ganti Timer dengan fungsi pengecekan sesi
+    _redirect();
+  }
+
+  // FUNGSI BARU: untuk mengecek sesi login
+  Future<void> _redirect() async {
+    // Tunggu sesaat (agar build context siap)
+    await Future.delayed(Duration.zero);
+    if (!mounted) return; // Pastikan widget masih ada di tree
+
+    final session = supabase.auth.currentSession;
+    if (session != null) {
+      // Jika ada sesi aktif, langsung ke halaman menu
+      Navigator.pushReplacementNamed(context, '/menu');
+    } else {
+      // Jika tidak ada sesi, ke halaman login
+      Navigator.pushReplacementNamed(context, '/login');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    // TAMPILAN LAMA ANDA: Bagian ini tetap sama, tidak perlu diubah.
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/background.png'),
+            image: AssetImage('assets/images/background.png'), //
             fit: BoxFit.cover,
           ),
         ),
@@ -78,7 +107,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     alignment: Alignment.center,
                     children: [
                       Image.asset(
-                        'assets/images/logo.png',
+                        'assets/images/logo.png', //
                         width: 100,
                         height: 100,
                       ),
